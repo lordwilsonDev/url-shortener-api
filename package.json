@@ -1,0 +1,17 @@
+{
+    "name": "url-shortener-api",
+    "version": "1.0.0",
+    "description": "A simple URL shortener API",
+    "main": "app.js",
+    "scripts": {
+          "start": "node app.js",
+          "dev": "nodemon app.js"
+    },
+    "keywords": ["url", "shortener"],
+    "author": "",
+    "license": "MIT",
+    "dependencies": {
+          "express": "^4.18.2",
+          "uuid": "^9.0.0"
+    }
+}
