@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>URL Shortener - Create & Manage Links</title>
+      <style>
+                * {
+                              margin: 0;
+                              padding: 0;
+                              box-sizing: border-box;
+                }
+
+                body {
+                              font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+                              background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                              min-height: 100vh;
+                              padding: 20px;
+                }
+
+                .container {
+                              max-width: 900px;
+                              margin: 0 auto;
+                }
+
+                header {
+                              text-align: center;
+                              color: white;
+                              margin-bottom: 40px;
+                }
+
+                h1 {
+                              font-size: 2.5em;
+                              margin-bottom: 10px;
+                              text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+                }
+
+                .subtitle {
+                              font-size: 1.1em;
+                              opacity: 0.9;
+                }
+
+                .card {
+                              background: white;
+                              border-radius: 12px;
+                              box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+                              padding: 30px;
+                              margin-bottom: 30px;
+                }
+
+                .form-group {
+                              margin-bottom: 20px;
+                }
+
+                label {
+                              display: block;
+                              margin-bottom: 8px;
+                              color: #333;
+                              font-weight: 600;
+                }
+
+                input, textarea {
+                              width: 100%;
+                              padding: 12px;
+                              border: 2px solid #e0e0e0;
+                              border-radius: 8px;
+                              font-size: 1em;
+                              transition: border-color 0.3s;
+                }
+
+                input:focus, textarea:focus {
+                              outline: none;
+                              border-color: #667eea;
+                }
+
+                .form-row {
+                              display: grid;
+                              grid-template-columns: 1fr 1fr;
+                              gap: 20px;
+                }
+
+                button {
+                              background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                              color: white;
+                              border: none;
+                              padding: 12px 30px;
+                              border-radius: 8px;
+                              font-size: 1em;
+                              font-weight: 600;
+                              cursor: pointer;
+                              transition: transform 0.2s, box-shadow 0.2s;
+                }
+
+                button:hover {
+                              transform: translateY(-2px);
+                              box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+                }
+
+                button:active {
+                              transform: translateY(0);
+                }
+
+                .btn-small {
+                              padding: 8px 16px;
+                              font-size: 0.9em;
+                }
+
+                .btn-danger {
+                              background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+                }
+
+                .btn-copy {
+                              background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+                }
+
+                .links-list {
+                              display: grid;
+                              gap: 15px;
+                }
+
+                .link-item {
+                              background: #f8f9fa;
+                              border: 1px solid #e9ecef;
+                              border-radius: 8px;
+                              padding: 20px;
+                              display: flex;
+                              justify-content: space-between;
+                              align-items: center;
+                              transition: all 0.3s;
+                }
+
+                .link-item:hover {
+                              border-color: #667eea;
+                              box-shadow: 0 4px 12px rgba(102, 126, 234, 0.1);
+                }
+
+                .link-info {
+                              flex-grow: 1;
+                }
+
+                .link-id {
+                              font-weight: 700;
+                              color: #667eea;
+                              margin-bottom: 5px;
+                              font-size: 1.1em;
+                }
+
+                .link-url {
+                              color: #666;
+                              font-size: 0.95em;
+                              margin-bottom: 5px;
+                              word-break: break-all;
+                }
+
+                .link-meta {
+                              display: flex;
+                              gap: 15px;
+                              font-size: 0.85em;
+                              color: #999;
+                }
+
+                .link-actions {
+                              display: flex;
+                              gap: 10px;
+                              margin-left: 15px;
+                }
+
+                .message {
+                              padding: 15px;
+                              border-radius: 8px;
+                              margin-bottom: 20px;
+                              display: none;
+                }
+
+                .message.success {
+                              background: #d4edda;
+                              color: #155724;
+                              border: 1px solid #c3e6cb;
+                              display: block;
+                }
+
+                .message.error {
+                              background: #f8d7da;
+                              color: #721c24;
+                              border: 1px solid #f5c6cb;
+                              display: block;
+                }
+
+                .empty-state {
+                              text-align: center;
+                              color: #999;
+                              padding: 40px 20px;
+                }
+
+                .empty-state-icon {
+                              font-size: 3em;
+                              margin-bottom: 10px;
+                }
+
+                @media (max-width: 600px) {
+                              h1 {
+                                                font-size: 2em;
+                              }
+
+                              .form-row {
+                                                grid-template-columns: 1fr;
+                              }
+
+                              .link-item {
+                                                flex-direction: column;
+                                                align-items: flex-start;
+                              }
+
+                              .link-actions {
+                                                margin-left: 0;
+                                                margin-top: 15px;
+                                                width: 100%;
+                              }
+
+                              .link-actions button {
+                                                flex: 1;
+                              }
+                }
+
+                .badge {
+                              display: inline-block;
+                              padding: 4px 8px;
+                              border-radius: 4px;
+                              font-size: 0.75em;
+                              font-weight: 600;
+                }
+
+                .badge-expires {
+                              background: #fff3cd;
+                              color: #856404;
+                }
+
+                .badge-never {
+                              background: #d1ecf1;
+                              color: #0c5460;
+                }
+            </style>
+  </head>
+  <body>
+        <div class="container">
+                  <header>
+                                <h1>🔗 URL Shortener</h1>
+                              <p class="subtitle">Create and manage your short links instantly</p>p>
+                  </header>
+        
+                <div class="card">
+                            <div id="message" class="message"></div>div>
+                
+                            <h2 style="margin-bottom: 20px; color: #333;">Create a Short Link</h2>
+                
+                            <div class="form-group">
+                                            <label for="longUrl">Long URL *</label>label>
+                                            <textarea id="longUrl" placeholder="https://example.com/very/long/url" rows="2"></textarea>
+                            </div>div>
+                
+                            <div class="form-row">
+                                            <div class="form-group">
+                                                                <label for="customId">Custom ID (optional)</label>label>
+                                                                <input type="text" id="customId" placeholder="my-awesome-link">
+                                            </div>div>
+                            
+                                            <div class="form-group">
+                                                                <label for="expiresIn">Expires In (days, optional)</label>label>
+                                                                <input type="number" id="expiresIn" placeholder="Leave empty for never">
+                                            </div>div>
+                            </div>div>
+                
+                            <button onclick="createLink()" style="width: 100%; padding: 15px; font-size: 1.1em;">
+                                            ✨ Create Short Link
+                            </button>button>
+                </div>div>
+        
+                <div class="card">
+                            <h2 style="margin-bottom: 20px; color: #333;">Your Links</h2>
+                            <div id="linksList"></div>div>
+                </div>div>
+        </div>div>
+  
+      <script>
+                let allLinks = {};
+
+                async function createLink() {
+                              const longUrl = document.getElementById('longUrl').value;
+                              const customId = document.getElementById('customId').value || undefined;
+                              const expiresIn = document.getElementById('expiresIn').value || undefined;
+
+                              if (!longUrl) {
+                                                showMessage('Please enter a long URL', 'error');
+                                                return;
+                              }
+
+                              const payload = {
+                                                long_url: longUrl,
+                                                ...(customId && { custom_id: customId }),
+                                                ...(expiresIn && { expires_in_days: parseInt(expiresIn) })
+                              };
+
+                              try {
+                                                const response = await fetch('/api/shorten', {
+                                                                      method: 'POST',
+                                                                      headers: { 'Content-Type': 'application/json' },
+                                                                      body: JSON.stringify(payload)
+                                                });
+
+                                                const data = await response.json();
+
+                                                if (!response.ok) {
+                                                                      showMessage(data.error || 'Error creating link', 'error');
+                                                                      return;
+                                                }
+
+                                                allLinks[data.short_id] = data;
+                                                showMessage('✓ Short link created successfully!', 'success');
+                                                document.getElementById('longUrl').value = '';
+                                                document.getElementById('customId').value = '';
+                                                document.getElementById('expiresIn').value = '';
+                                                refreshLinks();
+                              } catch (err) {
+                                                showMessage('Error: ' + err.message, 'error');
+                              }
+                }
+
+                async function deleteLink(shortId) {
+                              if (!confirm('Delete this link? This cannot be undone.')) return;
+
+                              try {
+                                                const response = await fetch(`/api/delete/${shortId}`, { method: 'DELETE' });
+                                                const data = await response.json();
+
+                                                if (!response.ok) {
+                                                                      showMessage(data.error || 'Error deleting link', 'error');
+                                                                      return;
+                                                }
+
+                                                delete allLinks[shortId];
+                                                showMessage('✓ Link deleted successfully!', 'success');
+                                                refreshLinks();
+                              } catch (err) {
+                                                showMessage('Error: ' + err.message, 'error');
+                              }
+                }
+
+                function copyToClipboard(text) {
+                              navigator.clipboard.writeText(text).then(() => {
+                                                showMessage('✓ Copied to clipboard!', 'success');
+                              });
+                }
+
+                function showMessage(text, type) {
+                              const msg = document.getElementById('message');
+                              msg.textContent = text;
+                              msg.className = 'message ' + type;
+                              setTimeout(() => msg.className = 'message', 3000);
+                }
+
+                function refreshLinks() {
+                              const container = document.getElementById('linksList');
+
+                              if (Object.keys(allLinks).length === 0) {
+                                                container.innerHTML = '<div class="empty-state"><div class="empty-state-icon">📭</div><p>No links yet. Create one above!</p></div>';
+                                                return;
+                              }
+
+                              container.innerHTML = '<div class="links-list">' + 
+                                                Object.values(allLinks).map(link => `
+                                                                    <div class="link-item">
+                                                                                            <div class="link-info">
+                                                                                                                        <div class="link-id">${link.short_id}</div>
+                                                                                                                                                    <div class="link-url"><strong>→</strong> ${link.long_url}</div>
+                                                                                                                                                                                <div class="link-meta">
+                                                                                                                                                                                                                <span>📊 Clicks: ${link.clicks || 0}</span>
+                                                                                                                                                                                                                                                <span>📅 Created: ${new Date(link.created_at).toLocaleDateString()}</span>
+                                                                                                                                                                                                                                                                                <span>${link.expires_at ? 
+                                                                                                                                                                                                                                                                                                                            `<span class="badge badge-expires">⏰ Expires: ${new Date(link.expires_at).toLocaleDateString()}</span>` : 
+                                                                                                                                                                                                                                                                                                                            `<span class="badge badge-never">♾️ Never expires</span>`
+                                                                                                                                                                                                                                                                                                                        }</span>
+                                                                                                                                                                                                                                                                                                                                                    </div>
+                                                                                                                                                                                                                                                                                                                                                                            </div>
+                                                                                                                                                                                                                                                                                                                                                                                                    <div class="link-actions">
+                                                                                                                                                                                                                                                                                                                                                                                                                                <button class="btn-copy btn-small" onclick="copyToClipboard('${window.location.origin}/${link.short_id}')">📋 Copy</button>
+                                                                                                                                                                                                                                                                                                                                                                                                                                                            <button class="btn-danger btn-small" onclick="deleteLink('${link.short_id}')">🗑️ Delete</button>
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    </div>
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        </div>
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        `).join('') + 
+                                            '</div>';
+                }
+
+                refreshLinks();
+      </script>
+  </body>
+</html>html>
+      </script></h1>
+                  </header>
+  </body>
+      </style></title>
+  </head>
